@@ -4,6 +4,10 @@ An audio-reactive screen saver for macOS. Noctivox listens to whatever your Mac 
 browser, anything — and turns kicks, snares, hi-hats, bass, mids and treble into living visuals, rendered natively
 in Metal at full Retina resolution.
 
+**Website & demo video: [asliayk.github.io/noctivox](https://asliayk.github.io/noctivox/)**
+
+[![Noctivox demo — click to watch](assets/poster.jpg)](https://asliayk.github.io/noctivox/#top)
+
 | | |
 |---|---|
 | ![Nocturne style](docs/screenshots/nocturne.jpg) **Nocturne** — gothic ribbons, embers & fog | ![Digital Dream style](docs/screenshots/digital-dream.jpg) **Digital Dream** — retro neon horizon, grid locked to the beat |

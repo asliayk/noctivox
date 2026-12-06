@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Noctivox — an audio-reactive screen saver for macOS</title>
+<meta name="description" content="Noctivox turns the music playing on your Mac into living visuals. Real beat detection, five styles, native Retina rendering. Free for macOS.">
+<meta property="og:title" content="Noctivox — an audio-reactive screen saver for macOS">
+<meta property="og:description" content="Your Mac's music, turned into living visuals. Real beat detection, five styles, all processing on your Mac.">
+<meta property="og:image" content="https://asliayk.github.io/noctivox/assets/poster.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#07050a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%2307050a'/%3E%3Cpath d='M20 6a10 10 0 1 0 6 17A11 11 0 0 1 20 6z' fill='%23c86a9a'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #07050a;
+    --bg-2: #0e0a13;
+    --line: rgba(255, 255, 255, 0.08);
+    --text: #ece6ef;
+    --muted: #a59bab;
+    --faint: #6f6575;
+    --wine: #8c1d47;
+    --rose: #d0709f;
+    --violet: #8d63d6;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 17px/1.6 var(--sans); -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--rose); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+  /* Header */
+  header { position: sticky; top: 0; z-index: 10; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+           background: rgba(7, 5, 10, 0.72); border-bottom: 1px solid var(--line); }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--text); font: 600 19px var(--serif); letter-spacing: 0.04em; }
+  .brand:hover { text-decoration: none; }
+  nav { display: flex; gap: 26px; font-size: 15px; }
+  nav a { color: var(--muted); }
+  nav a:hover { color: var(--text); text-decoration: none; }
+
+  /* Hero */
+  .hero { position: relative; padding: 96px 0 56px; text-align: center; overflow: hidden; }
+  .hero::before { content: ""; position: absolute; inset: -30% -10% auto; height: 640px; pointer-events: none;
+    background: radial-gradient(ellipse at 50% 40%, rgba(140, 29, 71, 0.38), rgba(80, 40, 140, 0.16) 45%, transparent 70%); }
+  .hero > * { position: relative; }
+  h1 { font: 500 clamp(52px, 9vw, 96px)/1 var(--serif); letter-spacing: 0.02em; margin: 0 0 22px; }
+  .lede { font-size: clamp(18px, 2.2vw, 22px); color: var(--muted); max-width: 640px; margin: 0 auto 36px; }
+  .cta { display: inline-flex; align-items: center; gap: 10px; padding: 14px 28px; border-radius: 999px;
+    background: linear-gradient(135deg, #a32656, #6a2a9e); color: #fff; font-weight: 600; font-size: 17px;
+    box-shadow: 0 10px 40px rgba(163, 38, 86, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.18); transition: transform .15s, box-shadow .15s; }
+  .cta:hover { text-decoration: none; transform: translateY(-1px); box-shadow: 0 14px 48px rgba(163, 38, 86, 0.5), inset 0 1px 0 rgba(255,255,255,.2); }
+  .cta:focus-visible, .ghost:focus-visible, .sound:focus-visible { outline: 2px solid var(--rose); outline-offset: 3px; }
+  .meta { margin-top: 16px; font-size: 14px; color: var(--faint); }
+  .meta span + span::before { content: "·"; margin: 0 10px; }
+
+  /* Video */
+  .film { position: relative; margin: 24px auto 0; max-width: 1080px; border-radius: 14px; overflow: hidden;
+    border: 1px solid var(--line); box-shadow: 0 40px 120px rgba(0, 0, 0, 0.7), 0 0 80px rgba(140, 29, 71, 0.18); background: #000; }
+  .film video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
+  .sound { position: absolute; right: 16px; bottom: 16px; display: flex; align-items: center; gap: 8px; padding: 9px 15px;
+    border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(10, 6, 14, 0.66); color: var(--text);
+    font: 500 14px var(--sans); cursor: pointer; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  .sound:hover { background: rgba(30, 16, 38, 0.8); }
+  .caption { text-align: center; color: var(--faint); font-size: 14px; margin-top: 14px; }
+
+  /* Sections */
+  section { padding: 96px 0 0; }
+  .eyebrow { font: 600 12px var(--sans); letter-spacing: 0.18em; text-transform: uppercase; color: var(--rose); margin: 0 0 10px; }
+  h2 { font: 500 clamp(32px, 4.5vw, 44px)/1.15 var(--serif); margin: 0 0 16px; }
+  .intro { color: var(--muted); max-width: 620px; margin: 0 0 44px; }
+
+  .styles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .style.more { display: flex; flex-direction: column; justify-content: center; padding: 28px;
+    background: radial-gradient(ellipse at 30% 20%, rgba(140, 29, 71, 0.28), transparent 65%), var(--bg-2); }
+  .style.more h3 { font: 500 24px var(--serif); margin: 0 0 10px; }
+  .style.more p { margin: 0 0 8px; font-size: 15px; color: var(--muted); }
+  .style { margin: 0; background: var(--bg-2); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .style img { display: block; width: 100%; aspect-ratio: 1200 / 779; object-fit: cover; }
+  .style figcaption { padding: 16px 18px 18px; }
+  .style h3 { font: 500 21px var(--serif); margin: 0 0 4px; }
+  .style p { margin: 0; font-size: 15px; color: var(--muted); }
+
+  .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line);
+    border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .feature { background: var(--bg); padding: 26px 24px; }
+  .feature h3 { font: 600 16px var(--sans); margin: 0 0 6px; }
+  .feature p { margin: 0; font-size: 15px; color: var(--muted); }
+  .num { font: 500 30px var(--serif); color: var(--rose); display: block; margin-bottom: 6px; }
+
+  .privacy { display: grid; grid-template-columns: 1.1fr 1fr; gap: 48px; align-items: center; }
+  .privacy ul { margin: 0; padding: 0; list-style: none; }
+  .privacy li { padding: 14px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 16px; }
+  .privacy li strong { color: var(--text); font-weight: 600; }
+
+  ol.steps { counter-reset: s; list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+  ol.steps li { counter-increment: s; position: relative; padding: 18px 20px 18px 64px; background: var(--bg-2);
+    border: 1px solid var(--line); border-radius: 12px; color: var(--muted); }
+  ol.steps li::before { content: counter(s); position: absolute; left: 20px; top: 16px; width: 28px; height: 28px; border-radius: 50%;
+    display: grid; place-items: center; font: 600 14px var(--sans); color: #fff; background: linear-gradient(135deg, #a32656, #6a2a9e); }
+  ol.steps strong { color: var(--text); }
+  code { font: 13px var(--mono); background: rgba(255, 255, 255, 0.06); padding: 2px 6px; border-radius: 5px; color: var(--text); word-break: break-all; }
+  .note { margin-top: 18px; font-size: 14px; color: var(--faint); }
+
+  .final { text-align: center; padding: 110px 0 100px; }
+  .ghost { display: inline-block; margin-left: 12px; padding: 13px 24px; border-radius: 999px; border: 1px solid rgba(255,255,255,.18);
+    color: var(--text); font-weight: 500; }
+  .ghost:hover { text-decoration: none; background: rgba(255,255,255,.05); }
+
+  footer { border-top: 1px solid var(--line); padding: 28px 0 40px; color: var(--faint); font-size: 14px; }
+  footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  footer a { color: var(--muted); }
+
+  @media (max-width: 960px) {
+    .styles, .features { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 760px) {
+    .styles, .features { grid-template-columns: 1fr; }
+    nav { display: none; }
+    .hero { padding-top: 64px; }
+    .privacy { grid-template-columns: 1fr; gap: 24px; }
+    section { padding-top: 72px; }
+    .ghost { margin: 14px 0 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .cta { transition: none; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Noctivox home">
+      <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><path d="M20 4a12 12 0 1 0 8 20A13 13 0 0 1 20 4z" fill="#d0709f"/></svg>
+      Noctivox
+    </a>
+    <nav aria-label="Sections">
+      <a href="#styles">Styles</a>
+      <a href="#features">Features</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#install">Install</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <div class="wrap">
+      <h1>Noctivox</h1>
+      <p class="lede">A screen saver that listens. Noctivox turns whatever your Mac is playing into living light, beat by beat.</p>
+      <a class="cta" href="https://github.com/asliayk/noctivox/releases/latest">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Download for macOS
+      </a>
+      <p class="meta"><span>Free</span><span>macOS 14.2 or later</span><span>Apple Silicon &amp; Intel</span></p>
+
+      <div class="film">
+        <video id="demo" autoplay muted loop playsinline preload="metadata" poster="assets/poster.jpg"
+               aria-label="Noctivox demo: the five styles reacting to music">
+          <source src="assets/demo.mp4" type="video/mp4">
+        </video>
+        <button class="sound" id="sound" type="button" aria-pressed="false">
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path id="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" opacity=".35"/></svg>
+          <span>Turn sound on</span>
+        </button>
+      </div>
+      <p class="caption">Rendered by Noctivox itself, reacting to an original track. Every pulse is a detected kick, snare or hi-hat.</p>
+    </div>
+  </div>
+
+  <section id="styles">
+    <div class="wrap">
+      <p class="eyebrow">Five styles</p>
+      <h2>Each one hears the music differently</h2>
+      <p class="intro">Bass, mids, treble, kicks, snares and hi-hats drive different parts of every scene. Pick one, shuffle them, or let Noctivox move between them.</p>
+      <div class="styles">
+        <figure class="style">
+          <img src="docs/screenshots/nocturne.jpg" alt="Nocturne style: glowing burgundy ribbons and embers on black" loading="lazy">
+          <figcaption><h3>Nocturne</h3><p>Gothic ribbons, embers and fog. Kicks push the embers outward; snares make the ribbons shimmer.</p></figcaption>
+        </figure>
+        <figure class="style">
+          <img src="docs/screenshots/digital-dream.jpg" alt="Digital Dream style: neon sun over a purple grid horizon" loading="lazy">
+          <figcaption><h3>Digital Dream</h3><p>A neon horizon whose grid moves one cell per beat, locked to the kick. The spectrum shapes the mountains.</p></figcaption>
+        </figure>
+        <figure class="style">
+          <img src="docs/screenshots/liquid-chrome.jpg" alt="Liquid Chrome style: glossy metallic blobs" loading="lazy">
+          <figcaption><h3>Liquid Chrome</h3><p>Molten metal. Bass swells the blobs, kicks make them bulge, snares push them apart.</p></figcaption>
+        </figure>
+        <figure class="style">
+          <img src="docs/screenshots/ethereal.jpg" alt="Ethereal style: cosmic dust and a glowing core" loading="lazy">
+          <figcaption><h3>Ethereal</h3><p>A galaxy of drifting dust. Mids set its spin; every kick sends out a luminous shockwave.</p></figcaption>
+        </figure>
+        <figure class="style">
+          <img src="docs/screenshots/monochrome.jpg" alt="Monochrome style: a white circular waveform on black" loading="lazy">
+          <figcaption><h3>Monochrome</h3><p>Minimal black and white. The real waveform forms a circle; kicks ripple outward.</p></figcaption>
+        </figure>
+        <div class="style more">
+          <h3>Shuffle or let it drift</h3>
+          <p>Start every session with a random style, or switch automatically every few minutes with a fade through black.</p>
+          <p>Live previews of every style react to your music right in Settings.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <p class="eyebrow">Under the hood</p>
+      <h2>Built to feel in time</h2>
+      <p class="intro">Noctivox is a native Mac app written in Swift and Metal. It doesn't guess at the rhythm; it detects it.</p>
+      <div class="features">
+        <div class="feature"><span class="num">≈5 ms</span><h3>Beat detection</h3><p>Kicks, snares and hi-hats are detected separately, so each drum moves something different.</p></div>
+        <div class="feature"><span class="num">Retina</span><h3>Native resolution</h3><p>Rendered at your display's full pixel size, with 10-bit colour for smooth dark gradients.</p></div>
+        <div class="feature"><span class="num">60 fps</span><h3>Light on your Mac</h3><p>A few milliseconds of GPU time per frame, well inside the budget for smooth motion.</p></div>
+        <div class="feature"><span class="num">Any app</span><h3>Any music</h3><p>Spotify, Music, your browser, a DJ app: if your Mac plays it, Noctivox reacts to it.</p></div>
+        <div class="feature"><span class="num">Artwork</span><h3>Colours that follow the album</h3><p>Accents adapt to the cover art, or use each style's palette, or pick your own colour.</p></div>
+        <div class="feature"><span class="num">Yours</span><h3>Tune the response</h3><p>Adjust audio sensitivity and animation intensity; show or hide the song title and artwork.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="privacy">
+    <div class="wrap privacy">
+      <div>
+        <p class="eyebrow">Privacy</p>
+        <h2>It listens. It never records.</h2>
+        <p class="intro" style="margin-bottom:0">Noctivox uses macOS's own system-audio permission, the one that asks you first. The sound is analysed in memory, in real time, and then it's gone.</p>
+      </div>
+      <ul>
+        <li><strong>All analysis stays on your Mac.</strong> No audio is stored or sent anywhere.</li>
+        <li><strong>No accounts, no analytics, no tracking.</strong></li>
+        <li><strong>One network request:</strong> fetching the album artwork of the Spotify track that's playing.</li>
+        <li><strong>macOS stays in charge.</strong> Locking, passwords and waking work exactly as usual.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="wrap">
+      <p class="eyebrow">Install</p>
+      <h2>Up and running in a minute</h2>
+      <p class="intro">Noctivox has two parts: a small menu bar app that listens, and the screen saver that shows what it hears.</p>
+      <ol class="steps">
+        <li>Download <strong>Noctivox-&lt;version&gt;.zip</strong> from <a href="https://github.com/asliayk/noctivox/releases/latest">Releases</a> and unzip it.</li>
+        <li>Move <strong>Noctivox.app</strong> to Applications and open it. Double-click <strong>Noctivox.saver</strong> to install the screen saver.</li>
+        <li>This early version isn't signed with an Apple Developer ID yet, so macOS asks once: go to <strong>System Settings › Privacy &amp; Security</strong> and click <strong>Open Anyway</strong>.</li>
+        <li>Allow Noctivox under <strong>Screen &amp; System Audio Recording › System Audio Recording Only</strong>.</li>
+        <li>Choose <strong>Noctivox</strong> in <strong>System Settings › Screen Saver</strong>. The moon icon in the menu bar opens Settings.</li>
+      </ol>
+      <p class="note">Prefer Terminal for step 3? <code>xattr -dr com.apple.quarantine /Applications/Noctivox.app ~/Library/Screen\ Savers/Noctivox.saver</code></p>
+    </div>
+  </section>
+
+  <div class="final">
+    <div class="wrap">
+      <h2>Put some music on.</h2>
+      <p class="intro" style="margin:0 auto 32px">Free for macOS 14.2 and later.</p>
+      <a class="cta" href="https://github.com/asliayk/noctivox/releases/latest">Download Noctivox</a>
+      <a class="ghost" href="https://github.com/asliayk/noctivox/issues">Send feedback</a>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Noctivox. Free to download and use. <a href="https://github.com/asliayk/noctivox/blob/main/LICENSE.txt">License</a></span>
+    <span><a href="https://github.com/asliayk/noctivox">GitHub</a> · <a href="https://github.com/asliayk/noctivox/issues">Report an issue</a></span>
+  </div>
+</footer>
+
+<script>
+  const video = document.getElementById('demo');
+  const btn = document.getElementById('sound');
+  const label = btn.querySelector('span');
+  const wave = document.getElementById('wave');
+  btn.addEventListener('click', () => {
+    video.muted = !video.muted;
+    if (!video.muted) { video.currentTime = 0; video.play(); }
+    btn.setAttribute('aria-pressed', String(!video.muted));
+    label.textContent = video.muted ? 'Turn sound on' : 'Mute';
+    wave.setAttribute('opacity', video.muted ? '.35' : '1');
+  });
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { video.removeAttribute('autoplay'); video.pause(); video.controls = true; btn.hidden = true; }
+</script>
+</body>
+</html>
