@@ -1,0 +1,23 @@
+Noctivox — License for the free download
+Copyright (c) 2026 Asli Aykan. All rights reserved.
+
+You may download, install and use this version of Noctivox free of charge on
+any Mac you own or control, for personal or commercial purposes.
+
+You may not:
+  - sell, rent or redistribute Noctivox, in whole or in part, or bundle it with
+    other software, without written permission (linking to the official
+    download page is welcome);
+  - modify, decompile, disassemble or reverse engineer it, except where the
+    law expressly permits this despite this restriction;
+  - remove or alter copyright notices or the Noctivox name.
+
+Future versions or additional features may be offered under different terms,
+including paid licences. This licence continues to apply to the version you
+downloaded.
+
+Noctivox is provided "as is", without warranty of any kind. In no event shall
+the author be liable for any claim, damages or other liability arising from
+its use.
+
+Official download: https://github.com/asliayk/noctivox
